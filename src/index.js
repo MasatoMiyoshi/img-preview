@@ -43,35 +43,38 @@ export default class ImgPreview {
   run(elements) {
     const targets = this.filterElements(elements);
 
-    const self = this;
-    function loadImage(event) {
-      self.container.classList.remove(self.containerLoadingClass);
-      self.img.style.display = '';
-      self.onLoad(self.img);
-      event.currentTarget.removeEventListener('load', this);
-    }
+    const updatePosition = (event) => {
+      const offset = this.options.distanceFromCursor;
+      this.container.style.top = event.pageY + offset.top + 'px';
+      this.container.style.left = event.pageX + offset.left + 'px';
+    };
 
-    Array.prototype.forEach.call(targets, (target) => {
-      target.addEventListener('mousemove', (event) => {
-        this.container.style.top = event.pageY + this.options.distanceFromCursor.top + 'px';
-        this.container.style.left = event.pageX + this.options.distanceFromCursor.left + 'px';
-      });
+    const showPreview = (target) => {
+      const handleLoad = (event) => {
+        this.container.classList.remove(this.containerLoadingClass);
+        this.img.style.display = '';
+        this.onLoad(this.img);
+        event.currentTarget.removeEventListener('load', handleLoad);
+      };
 
-      target.addEventListener('mouseover', (event) => {
-        this.container.classList.add(this.containerLoadingClass);
-        this.container.style.display = '';
-        this.img.addEventListener('load', { handleEvent: loadImage });
+      this.container.classList.add(this.containerLoadingClass);
+      this.container.style.display = '';
+      this.img.addEventListener('load', handleLoad);
+      this.img.setAttribute('src', this.extractUrl(target));
+      this.onShow(this.container, target);
+    };
 
-        this.img.setAttribute('src', this.extractUrl(event.currentTarget));
-        this.onShow(this.container, event.currentTarget);
-      });
+    const hidePreview = (target) => {
+      this.container.style.display = 'none';
+      this.img.setAttribute('src', '');
+      this.img.style.display = 'none';
+      this.onHide(target);
+    };
 
-      target.addEventListener('mouseout', (event) => {
-        this.container.style.display = 'none';
-        this.img.setAttribute('src','');
-        this.img.style.display = 'none';
-        this.onHide(event.currentTarget);
-      });
+    targets.forEach((target) => {
+      target.addEventListener('mousemove', (event) => updatePosition(event));
+      target.addEventListener('mouseover', (event) => showPreview(event.currentTarget));
+      target.addEventListener('mouseout', (event) => hidePreview(event.currentTarget));
     });
   }
 
