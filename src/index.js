@@ -29,7 +29,7 @@ export default class ImgPreview {
   }
 
   init() {
-    let node = document.createElement('div');
+    const node = document.createElement('div');
     node.setAttribute('id', this.containerID);
     node.classList.add(this.containerClass);
     node.append(document.createElement('img'));
@@ -41,9 +41,9 @@ export default class ImgPreview {
   }
 
   run(elems) {
-    let selectors = this.filterElements(elems);
+    const selectors = this.filterElements(elems);
 
-    let self = this;
+    const self = this;
     function loadImage(e) {
       self.container.classList.remove(self.containerLoadingClass);
       self.img.style.display = '';
@@ -76,9 +76,9 @@ export default class ImgPreview {
   }
 
   filterElements(elems) {
-    let extensions = this.resolveExtensions();
-    let arrayElems = [].map.call(elems, (elem) => { return elem; });
-    let collection = arrayElems.filter((elem) => {
+    const extensions = this.resolveExtensions();
+    const arrayElems = [].map.call(elems, (elem) => { return elem; });
+    const collection = arrayElems.filter((elem) => {
       let url = undefined;
       try {
         url = new URL(this.extractUrl(elem), window.location);
@@ -109,12 +109,12 @@ export default class ImgPreview {
       return true;
     }
 
-    let extension = this.extractExtension(url.pathname);
+    const extension = this.extractExtension(url.pathname);
     return !! (extension && extensions.includes(extension));
   }
 
   extractExtension(pathname) {
-    let matched = pathname.match(/\.([^./]+)$/);
+    const matched = pathname.match(/\.([^./]+)$/);
     return matched ? matched[1].toLowerCase() : null;
   }
 
