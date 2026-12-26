@@ -126,4 +126,20 @@ describe('index', () => {
     expect(preview.resolveExtensions()).toEqual(preview.defaultOptions.extensions);
     expect(new ImgPreview({ extensions: null }).resolveExtensions()).toBeNull();
   });
+
+  it('filters URLs by pathname while keeping the original element order', () => {
+    const images = ['/a.JPG?v=1#top', '/b.svg', 'http://[', '/c.png', '/d'].map((src) => {
+      const image = document.createElement('img');
+      image.src = src;
+      return image;
+    });
+
+    expect(new ImgPreview().filterElements(images)).toEqual([images[0], images[3]]);
+    const custom = new ImgPreview({ extensions: ['.SVG'] });
+    expect(custom.filterElements(images)).toEqual([images[1]]);
+    const unrestricted = new ImgPreview({ extensions: null });
+    expect(unrestricted.filterElements(images)).toEqual([
+      images[0], images[1], images[3], images[4]
+    ]);
+  });
 });
