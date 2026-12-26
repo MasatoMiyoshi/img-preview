@@ -92,4 +92,18 @@ describe('index', () => {
     expect(container.style.position).toBe('absolute');
     expect(container.querySelector('img')).toBe(preview.img);
   });
+
+  it('reads data-image independently of the link destination', () => {
+    const link = document.createElement('a');
+    link.href = '/article';
+    link.dataset.image = '/preview.jpg';
+    expect(new ImgPreview().extractUrl(link)).toBe('/preview.jpg');
+  });
+
+  it('distinguishes missing image attributes from unsupported elements', () => {
+    const preview = new ImgPreview();
+    expect(preview.extractUrl(document.createElement('a'))).toBeNull();
+    expect(preview.extractUrl(document.createElement('img'))).toBeNull();
+    expect(preview.extractUrl(document.createElement('div'))).toBeUndefined();
+  });
 });
