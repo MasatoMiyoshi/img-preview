@@ -65,4 +65,19 @@ describe('index', () => {
       target.dispatchEvent(new MouseEvent('mouseout'));
     }
   });
+
+  it('uses the default preview options', () => {
+    expect(new ImgPreview().options).toEqual({
+      containerID: 'img_preview-container',
+      distanceFromCursor: { top: 10, left: 10 },
+      extensions: ['gif', 'jpg', 'jpeg', 'png', 'bmp', 'webp']
+    });
+  });
+
+  it('keeps defaults for unspecified options', () => {
+    const preview = new ImgPreview({ containerID: 'custom', extensions: null });
+    expect(preview.containerID).toBe('custom');
+    expect(preview.options.extensions).toBeNull();
+    expect(preview.options.distanceFromCursor).toEqual({ top: 10, left: 10 });
+  });
 });
