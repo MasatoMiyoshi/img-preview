@@ -119,15 +119,15 @@ export default class ImgPreview {
   }
 
   extractUrl(element) {
-    let url = undefined;
-
     if (element.tagName == 'A') {
-      url = element.getAttribute('data-image');
-    } else if (element.tagName == 'IMG') {
-      url = element.getAttribute('src');
+      return element.getAttribute('data-image');
     }
 
-    return url;
+    if (element.tagName == 'IMG') {
+      return element.getAttribute('src');
+    }
+
+    return undefined;
   }
 
   onShow(container, target) {
