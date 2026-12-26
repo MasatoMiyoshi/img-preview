@@ -156,4 +156,24 @@ describe('index', () => {
     expect(preview.container.style.top).toBe(top);
     expect(preview.container.style.left).toBe(left);
   });
+
+  it('shows the loading container and hides it on mouseout', () => {
+    const preview = new ImgPreview();
+    const link = document.querySelector('a');
+    const onShow = jest.spyOn(preview, 'onShow');
+    const onHide = jest.spyOn(preview, 'onHide');
+    preview.init();
+    preview.run([link]);
+
+    link.querySelector('img').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    expect(preview.container.style.display).toBe('');
+    expect(preview.container.classList.contains(preview.containerLoadingClass)).toBe(true);
+    expect(onShow).toHaveBeenCalledWith(preview.container, link);
+
+    link.dispatchEvent(new MouseEvent('mouseout'));
+    expect(preview.container.style.display).toBe('none');
+    expect(preview.img.style.display).toBe('none');
+    expect(preview.img.getAttribute('src')).toBe('');
+    expect(onHide).toHaveBeenCalledWith(link);
+  });
 });
