@@ -115,4 +115,15 @@ describe('index', () => {
   ])('extracts the final extension from %s', (path, expected) => {
     expect(new ImgPreview().extractExtension(path)).toBe(expected);
   });
+
+  it('normalizes extensions and skips empty or non-string entries', () => {
+    const extensions = [' .SVG ', 'AVIF', '', '.', 42, null];
+    expect(new ImgPreview({ extensions }).resolveExtensions()).toEqual(['svg', 'avif']);
+  });
+
+  it('falls back to defaults for invalid options and preserves null', () => {
+    const preview = new ImgPreview({ extensions: 'png' });
+    expect(preview.resolveExtensions()).toEqual(preview.defaultOptions.extensions);
+    expect(new ImgPreview({ extensions: null }).resolveExtensions()).toBeNull();
+  });
 });
