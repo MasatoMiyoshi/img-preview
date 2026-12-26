@@ -40,49 +40,49 @@ export default class ImgPreview {
     this.img = this.container.querySelector('img');
   }
 
-  run(elems) {
-    const selectors = this.filterElements(elems);
+  run(elements) {
+    const targets = this.filterElements(elements);
 
     const self = this;
-    function loadImage(e) {
+    function loadImage(event) {
       self.container.classList.remove(self.containerLoadingClass);
       self.img.style.display = '';
       self.onLoad(self.img);
-      e.currentTarget.removeEventListener('load', this);
+      event.currentTarget.removeEventListener('load', this);
     }
 
-    Array.prototype.forEach.call(selectors, (selector) => {
-      selector.addEventListener('mousemove', (e) => {
-        this.container.style.top = e.pageY + this.options.distanceFromCursor.top + 'px';
-        this.container.style.left = e.pageX + this.options.distanceFromCursor.left + 'px';
+    Array.prototype.forEach.call(targets, (target) => {
+      target.addEventListener('mousemove', (event) => {
+        this.container.style.top = event.pageY + this.options.distanceFromCursor.top + 'px';
+        this.container.style.left = event.pageX + this.options.distanceFromCursor.left + 'px';
       });
 
-      selector.addEventListener('mouseover', (e) => {
+      target.addEventListener('mouseover', (event) => {
         this.container.classList.add(this.containerLoadingClass);
         this.container.style.display = '';
         this.img.addEventListener('load', { handleEvent: loadImage });
 
-        this.img.setAttribute('src', this.extractUrl(e.currentTarget));
-        this.onShow(this.container, e.currentTarget);
+        this.img.setAttribute('src', this.extractUrl(event.currentTarget));
+        this.onShow(this.container, event.currentTarget);
       });
 
-      selector.addEventListener('mouseout', (e) => {
+      target.addEventListener('mouseout', (event) => {
         this.container.style.display = 'none';
         this.img.setAttribute('src','');
         this.img.style.display = 'none';
-        this.onHide(e.currentTarget);
+        this.onHide(event.currentTarget);
       });
     });
   }
 
-  filterElements(elems) {
+  filterElements(elements) {
     const extensions = this.resolveExtensions();
-    const arrayElems = [].map.call(elems, (elem) => { return elem; });
-    const collection = arrayElems.filter((elem) => {
+    const elementArray = [].map.call(elements, (element) => { return element; });
+    const collection = elementArray.filter((element) => {
       let url = undefined;
       try {
-        url = new URL(this.extractUrl(elem), window.location);
-      } catch(e) {}
+        url = new URL(this.extractUrl(element), window.location);
+      } catch(event) {}
       return !! (url && this.isAllowedUrl(url, extensions));
     });
 
@@ -114,17 +114,17 @@ export default class ImgPreview {
   }
 
   extractExtension(pathname) {
-    const matched = pathname.match(/\.([^./]+)$/);
-    return matched ? matched[1].toLowerCase() : null;
+    const match = pathname.match(/\.([^./]+)$/);
+    return match ? match[1].toLowerCase() : null;
   }
 
-  extractUrl(elem) {
+  extractUrl(element) {
     let url = undefined;
 
-    if (elem.tagName == 'A') {
-      url = elem.getAttribute('data-image');
-    } else if (elem.tagName == 'IMG') {
-      url = elem.getAttribute('src');
+    if (element.tagName == 'A') {
+      url = element.getAttribute('data-image');
+    } else if (element.tagName == 'IMG') {
+      url = element.getAttribute('src');
     }
 
     return url;
