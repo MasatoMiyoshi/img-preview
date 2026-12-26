@@ -77,16 +77,18 @@ export default class ImgPreview {
 
   filterElements(elements) {
     const extensions = this.resolveExtensions();
-    const elementArray = [].map.call(elements, (element) => { return element; });
-    const collection = elementArray.filter((element) => {
-      let url = undefined;
+    const elementArray = Array.prototype.slice.call(elements);
+
+    return elementArray.filter((element) => {
+      let url;
       try {
         url = new URL(this.extractUrl(element), window.location);
-      } catch(event) {}
-      return !! (url && this.isAllowedUrl(url, extensions));
-    });
+      } catch {
+        return false;
+      }
 
-    return collection;
+      return this.isAllowedUrl(url, extensions);
+    });
   }
 
   resolveExtensions() {
