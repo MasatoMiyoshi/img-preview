@@ -142,4 +142,18 @@ describe('index', () => {
       images[0], images[1], images[3], images[4]
     ]);
   });
+
+  it.each([
+    [undefined, '30px', '50px'],
+    [{ top: 3, left: 7 }, '23px', '47px']
+  ])('offsets the preview using distanceFromCursor %j', (offset, top, left) => {
+    const preview = new ImgPreview(offset && { distanceFromCursor: offset });
+    const target = document.querySelector('li > img');
+    preview.init();
+    preview.run([target]);
+
+    target.dispatchEvent(new MouseEvent('mousemove', { clientX: 40, clientY: 20 }));
+    expect(preview.container.style.top).toBe(top);
+    expect(preview.container.style.left).toBe(left);
+  });
 });
