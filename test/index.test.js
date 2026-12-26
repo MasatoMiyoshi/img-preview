@@ -80,4 +80,16 @@ describe('index', () => {
     expect(preview.options.extensions).toBeNull();
     expect(preview.options.distanceFromCursor).toEqual({ top: 10, left: 10 });
   });
+
+  it('creates a hidden, absolutely positioned container with an image', () => {
+    const preview = new ImgPreview({ containerID: 'custom' });
+    preview.init();
+
+    const container = document.body.querySelector('div#custom');
+    expect(container).toBe(preview.container);
+    expect(container.classList.contains('img_preview-container')).toBe(true);
+    expect(container.style.display).toBe('none');
+    expect(container.style.position).toBe('absolute');
+    expect(container.querySelector('img')).toBe(preview.img);
+  });
 });
