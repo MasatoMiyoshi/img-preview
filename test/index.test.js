@@ -106,4 +106,13 @@ describe('index', () => {
     expect(preview.extractUrl(document.createElement('img'))).toBeNull();
     expect(preview.extractUrl(document.createElement('div'))).toBeUndefined();
   });
+
+  it.each([
+    ['/photo.large.JPG', 'jpg'],
+    ['/folder.jpg/photo', null],
+    ['/photo.', null],
+    ['/photo', null]
+  ])('extracts the final extension from %s', (path, expected) => {
+    expect(new ImgPreview().extractExtension(path)).toBe(expected);
+  });
 });
