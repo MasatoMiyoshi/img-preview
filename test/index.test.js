@@ -1,5 +1,10 @@
 import ImgPreview from 'index';
 
+jest.mock('animejs', () => ({
+  animate: jest.fn(),
+  utils: { remove: jest.fn() }
+}));
+
 describe('index', () => {
   beforeEach(() => {
     document.body.innerHTML = `
@@ -44,17 +49,20 @@ describe('index', () => {
     `;
   });
 
-  it('enlarge anchor images', () => {
-    let imgPreview = new ImgPreview();
-    let elems = document.querySelectorAll('ul li > a');
-    imgPreview.init();
-    imgPreview.run(elems);
-  });
+  it.each([
+    ['anchor', 'ul li > a', 'data-image'],
+    ['inline image', 'ul li > img', 'src']
+  ])('previews each %s on mouseover', (_, selector, attribute) => {
+    const preview = new ImgPreview();
+    const targets = document.querySelectorAll(selector);
+    preview.init();
+    preview.run(targets);
 
-  it('enlarge inline images', () => {
-    let imgPreview = new ImgPreview();
-    let elems = document.querySelectorAll('ul li > img');
-    imgPreview.init();
-    imgPreview.run(elems);
+    expect(targets).toHaveLength(4);
+    for (const target of targets) {
+      target.dispatchEvent(new MouseEvent('mouseover'));
+      expect(preview.img.getAttribute('src')).toBe(target.getAttribute(attribute));
+      target.dispatchEvent(new MouseEvent('mouseout'));
+    }
   });
 });
