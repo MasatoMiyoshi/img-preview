@@ -176,4 +176,24 @@ describe('index', () => {
     expect(preview.img.getAttribute('src')).toBe('');
     expect(onHide).toHaveBeenCalledWith(link);
   });
+
+  it('reveals the loaded image and handles load once per hover', () => {
+    const preview = new ImgPreview();
+    const target = document.querySelector('li > img');
+    const onLoad = jest.spyOn(preview, 'onLoad');
+    preview.init();
+    preview.run([target]);
+
+    for (let count = 1; count <= 2; count++) {
+      target.dispatchEvent(new MouseEvent('mouseover'));
+      preview.img.dispatchEvent(new Event('load'));
+      expect(preview.container.classList.contains(preview.containerLoadingClass)).toBe(false);
+      expect(preview.img.style.display).toBe('');
+      expect(onLoad).toHaveBeenCalledWith(preview.img);
+
+      preview.img.dispatchEvent(new Event('load'));
+      expect(onLoad).toHaveBeenCalledTimes(count);
+      target.dispatchEvent(new MouseEvent('mouseout'));
+    }
+  });
 });
